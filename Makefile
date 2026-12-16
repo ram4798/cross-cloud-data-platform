@@ -1,36 +1,38 @@
-.RECIPEPREFIX := >
-
 .PHONY: help setup up down status logs test lint check
 
 help:
-> @echo "setup  - Install Python dependencies"
-> @echo "up     - Start local infrastructure"
-> @echo "down   - Stop local infrastructure"
-> @echo "status - Check container status"
-> @echo "logs   - View infrastructure logs"
-> @echo "test   - Run unit tests"
-> @echo "lint   - Run code quality checks"
-> @echo "check  - Run all code checks"
+	@echo "setup  - Install Python dependencies"
+	@echo "up     - Start local infrastructure"
+	@echo "down   - Stop local infrastructure"
+	@echo "status - Check container status"
+	@echo "logs   - View infrastructure logs"
+	@echo "test   - Run unit tests"
+	@echo "lint   - Run code quality checks"
+	@echo "check  - Run all code checks"
 
 setup:
-> python -m pip install -e ".[dev]"
+	python -m pip install -e ".[dev]"
 
 up:
-> docker compose up -d
+	docker compose up -d
 
 down:
-> docker compose down
+	docker compose down
 
 status:
-> docker compose ps
+	docker compose ps
 
 logs:
-> docker compose logs --tail=100
+	docker compose logs --tail=100
 
 test:
-> python -m pytest -v
+	python -m pytest -v
 
 lint:
-> ruff check .
+	ruff check .
 
 check: lint test
+
+.PHONY: smoke
+smoke:
+	python scripts/check_infrastructure.py
