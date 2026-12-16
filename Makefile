@@ -58,3 +58,10 @@ seed-all:
 	$(MAKE) seed-db
 	$(MAKE) seed-s3
 	$(MAKE) validate-sources
+
+.PHONY: ingest check-ingestion
+ingest:
+	python scripts/run_ingestion.py
+
+check-ingestion:
+	python scripts/check_ingestion.py
