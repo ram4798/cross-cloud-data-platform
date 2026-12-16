@@ -1,0 +1,36 @@
+.RECIPEPREFIX := >
+
+.PHONY: help setup up down status logs test lint check
+
+help:
+> @echo "setup  - Install Python dependencies"
+> @echo "up     - Start local infrastructure"
+> @echo "down   - Stop local infrastructure"
+> @echo "status - Check container status"
+> @echo "logs   - View infrastructure logs"
+> @echo "test   - Run unit tests"
+> @echo "lint   - Run code quality checks"
+> @echo "check  - Run all code checks"
+
+setup:
+> python -m pip install -e ".[dev]"
+
+up:
+> docker compose up -d
+
+down:
+> docker compose down
+
+status:
+> docker compose ps
+
+logs:
+> docker compose logs --tail=100
+
+test:
+> python -m pytest -v
+
+lint:
+> ruff check .
+
+check: lint test
