@@ -48,3 +48,13 @@ seed-db:
 .PHONY: seed-s3
 seed-s3:
 	python scripts/seed_s3.py
+
+.PHONY: validate-sources seed-all
+validate-sources:
+	python scripts/validate_sources.py
+
+seed-all:
+	$(MAKE) init-db
+	$(MAKE) seed-db
+	$(MAKE) seed-s3
+	$(MAKE) validate-sources
