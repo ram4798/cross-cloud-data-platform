@@ -44,3 +44,7 @@ init-db:
 .PHONY: seed-db
 seed-db:
 	python scripts/seed_postgres.py
+
+.PHONY: seed-s3
+seed-s3:
+	python scripts/seed_s3.py
