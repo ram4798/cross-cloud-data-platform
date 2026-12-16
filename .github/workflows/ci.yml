@@ -66,10 +66,42 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -e ".[dev]"
 
-      - name: Start local infrastructure
+      - name: Authenticate to Docker Hub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
-          cp .env.example .env
-          docker compose up -d --wait
+          if [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
+            printf '%s' "$DOCKERHUB_TOKEN" | docker login \
+              --username "$DOCKERHUB_USERNAME" --password-stdin
+          else
+            echo "Using anonymous Docker Hub access."
+          fi
+
+      - name: Prepare environment
+        run: cp .env.example .env
+
+      - name: Pull Docker images with retry
+        run: |
+          for attempt in 1 2 3 4 5; do
+            echo "Docker image pull attempt $attempt"
+
+            if docker compose --parallel 1 pull; then
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 5 ]; then
+              delay=$((15 * attempt))
+              echo "Retrying in $delay seconds..."
+              sleep "$delay"
+            fi
+          done
+
+          echo "Docker image pull failed after five attempts."
+          exit 1
+
+      - name: Start local infrastructure
+        run: docker compose up -d --wait --pull never
 
       - name: Verify infrastructure readiness
         run: |
@@ -86,7 +118,7 @@ jobs:
 
       - name: Upload quality report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: source-quality-report
           path: data/quality/source_quality_report.json
