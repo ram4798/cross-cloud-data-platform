@@ -40,3 +40,7 @@ smoke:
 .PHONY: init-db
 init-db:
 	bash scripts/init_database.sh
+
+.PHONY: seed-db
+seed-db:
+	python scripts/seed_postgres.py
