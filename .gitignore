@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+credentials/
+secrets/
+*.pem
+*.key
+
+# AWS and GCP credentials
+.aws/
+gcp-credentials.json
+service-account*.json
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.example.tfvars
+*.tfplan
+crash.log
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+profiles.yml
+
+# Airflow
+airflow/logs/
+airflow/airflow.db
+airflow/airflow.cfg
+
+# Local data
+data/
+logs/
+*.parquet
+
+# IDE and macOS
+.DS_Store
+.idea/
+.vscode/
