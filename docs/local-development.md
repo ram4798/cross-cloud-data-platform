@@ -24,7 +24,7 @@ and storage services using Docker Compose.
 ## Local Endpoints
 
 - PostgreSQL: localhost:5433
-- Amazon S3 emulator: localhost:5000
+- Amazon S3 emulator: 127.0.0.1:15000
 - Google Cloud Storage emulator: localhost:4443
 
 ## Security

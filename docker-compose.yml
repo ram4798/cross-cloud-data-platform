@@ -23,7 +23,7 @@ services:
     environment:
       MOTO_PORT: 5000
     ports:
-      - "127.0.0.1:5000:5000"
+      - "127.0.0.1:15000:5000"
     restart: unless-stopped
 
   gcs:
