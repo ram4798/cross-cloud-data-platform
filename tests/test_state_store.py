@@ -3,7 +3,6 @@
 from datetime import datetime, timezone
 
 from cross_cloud.extractors.models import Watermark
-
 from cross_cloud.state.store import StateStore
 
 
