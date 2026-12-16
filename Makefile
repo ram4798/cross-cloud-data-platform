@@ -36,3 +36,7 @@ check: lint test
 .PHONY: smoke
 smoke:
 	python scripts/check_infrastructure.py
+
+.PHONY: init-db
+init-db:
+	bash scripts/init_database.sh
