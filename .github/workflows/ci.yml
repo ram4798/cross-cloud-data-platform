@@ -122,6 +122,9 @@ jobs:
       - name: Test cross-cloud GCS ingestion
         run: python scripts/check_gcs_ingestion.py
 
+      - name: Test warehouse integration
+        run: python scripts/check_warehouse_integration.py
+
       - name: Upload quality report
         if: always()
         uses: actions/upload-artifact@v6

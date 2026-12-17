@@ -72,3 +72,10 @@ upload-gcs:
 
 check-gcs:
 	python scripts/check_gcs_ingestion.py
+
+.PHONY: warehouse check-warehouse
+warehouse:
+	python scripts/transform_warehouse.py
+
+check-warehouse:
+	python scripts/check_warehouse_integration.py
