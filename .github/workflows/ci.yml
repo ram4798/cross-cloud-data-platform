@@ -119,6 +119,9 @@ jobs:
       - name: Test ingestion framework
         run: python scripts/check_ingestion.py
 
+      - name: Test cross-cloud GCS ingestion
+        run: python scripts/check_gcs_ingestion.py
+
       - name: Upload quality report
         if: always()
         uses: actions/upload-artifact@v6

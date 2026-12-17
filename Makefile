@@ -65,3 +65,10 @@ ingest:
 
 check-ingestion:
 	python scripts/check_ingestion.py
+
+.PHONY: upload-gcs check-gcs
+upload-gcs:
+	python scripts/upload_gcs.py
+
+check-gcs:
+	python scripts/check_gcs_ingestion.py
