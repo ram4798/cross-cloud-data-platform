@@ -134,7 +134,7 @@ also completed successfully.
 ### Setup
 
 ~~~bash
-git clone https://github.com/Vikas20254/cross-cloud-data-platform.git
+git clone https://github.com/ram4798/cross-cloud-data-platform.git
 
 cd cross-cloud-data-platform
 
