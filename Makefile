@@ -79,3 +79,19 @@ warehouse:
 
 check-warehouse:
 	python scripts/check_warehouse_integration.py
+
+WAREHOUSE_PATH ?= $(CURDIR)/data/warehouse/ecommerce.duckdb
+
+.PHONY: dbt-profile dbt-build dbt-docs check-dbt
+
+dbt-profile:
+	@test -f dbt/profiles.yml || cp dbt/profiles.example.yml dbt/profiles.yml
+
+dbt-build: dbt-profile
+	WAREHOUSE_PATH="$(WAREHOUSE_PATH)" dbt build --project-dir dbt --profiles-dir dbt
+
+dbt-docs: dbt-profile
+	WAREHOUSE_PATH="$(WAREHOUSE_PATH)" dbt docs generate --project-dir dbt --profiles-dir dbt
+
+check-dbt: dbt-build
+	python scripts/check_dbt.py --database "$(WAREHOUSE_PATH)"

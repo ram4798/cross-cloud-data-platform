@@ -1,0 +1,162 @@
+version: 2
+models:
+- name: stg_customers
+  description: Stg customers
+  columns:
+  - name: customer_id
+    data_tests:
+    - not_null
+    - unique
+- name: stg_products
+  description: Stg products
+  columns:
+  - name: product_id
+    data_tests:
+    - not_null
+    - unique
+- name: stg_orders
+  description: Stg orders
+  columns:
+  - name: order_id
+    data_tests:
+    - not_null
+    - unique
+  - name: customer_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_customers')
+          field: customer_id
+- name: stg_order_items
+  description: Stg order items
+  columns:
+  - name: order_item_id
+    data_tests:
+    - not_null
+    - unique
+  - name: order_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_orders')
+          field: order_id
+  - name: product_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_products')
+          field: product_id
+- name: stg_payments
+  description: Stg payments
+  columns:
+  - name: payment_id
+    data_tests:
+    - not_null
+    - unique
+  - name: order_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_orders')
+          field: order_id
+- name: stg_events
+  description: Stg events
+  columns:
+  - name: event_id
+    data_tests:
+    - not_null
+    - unique
+- name: int_orders
+  description: Int orders
+  columns:
+  - name: order_id
+    data_tests:
+    - not_null
+    - unique
+- name: int_sales
+  description: Int sales
+  columns:
+  - name: order_item_id
+    data_tests:
+    - not_null
+    - unique
+- name: dim_customers
+  description: Dim customers
+  columns:
+  - name: customer_id
+    data_tests:
+    - not_null
+    - unique
+- name: dim_products
+  description: Dim products
+  columns:
+  - name: product_id
+    data_tests:
+    - not_null
+    - unique
+- name: fact_orders
+  description: Fact orders
+  columns:
+  - name: order_id
+    data_tests:
+    - not_null
+    - unique
+  - name: customer_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_customers')
+          field: customer_id
+- name: fact_sales
+  description: Fact sales
+  columns:
+  - name: order_item_id
+    data_tests:
+    - not_null
+    - unique
+  - name: order_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('fact_orders')
+          field: order_id
+  - name: product_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_products')
+          field: product_id
+- name: daily_revenue
+  description: Daily revenue
+  columns:
+  - name: order_day
+    data_tests:
+    - not_null
+    - unique
+- name: product_performance
+  description: Product performance
+  columns:
+  - name: product_id
+    data_tests:
+    - not_null
+    - unique
+- name: customer_summary
+  description: Customer summary
+  columns:
+  - name: customer_id
+    data_tests:
+    - not_null
+    - unique
+- name: conversion_funnel
+  description: Customer session conversion metrics
+  columns:
+  - name: total_sessions
+    data_tests:
+    - not_null

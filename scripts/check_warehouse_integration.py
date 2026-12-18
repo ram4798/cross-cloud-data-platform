@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
+from check_dbt import validate_dbt
 from check_warehouse import validate_warehouse
 from upload_gcs import transfer_files
 
@@ -65,6 +66,19 @@ def main():
             assert first["silver.events"] == 20000
 
             validate_warehouse(str(database))
+
+            subprocess.run(
+                [
+                    "make",
+                    "dbt-build",
+                    f"WAREHOUSE_PATH={database}",
+                ],
+                check=True,
+            )
+
+            validate_dbt(database)
+
+            print("[PASS] dbt transformations and reconciliation")
 
             print("[PASS] End-to-end Bronze load")
             print("[PASS] Silver and Gold transformations")

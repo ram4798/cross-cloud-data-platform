@@ -122,7 +122,7 @@ jobs:
       - name: Test cross-cloud GCS ingestion
         run: python scripts/check_gcs_ingestion.py
 
-      - name: Test warehouse integration
+      - name: Test warehouse and dbt integration
         run: python scripts/check_warehouse_integration.py
 
       - name: Upload quality report
