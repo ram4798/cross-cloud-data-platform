@@ -95,3 +95,20 @@ dbt-docs: dbt-profile
 
 check-dbt: dbt-build
 	python scripts/check_dbt.py --database "$(WAREHOUSE_PATH)"
+
+.PHONY: airflow-check airflow-test airflow-ui
+
+airflow-check:
+	.venv-airflow/bin/python orchestration/check_dag.py
+
+airflow-test:
+	python orchestration/check_pipeline.py
+
+airflow-ui:
+	AIRFLOW_HOME="$(CURDIR)/.airflow" \
+	AIRFLOW__CORE__DAGS_FOLDER="$(CURDIR)/orchestration/dags" \
+	AIRFLOW__CORE__LOAD_EXAMPLES=False \
+	AIRFLOW__API__HOST=127.0.0.1 \
+	AIRFLOW__API__PORT=8080 \
+	CROSS_CLOUD_PROJECT_ROOT="$(CURDIR)" \
+	PATH="$(CURDIR)/.venv-airflow/bin:$$PATH" .venv-airflow/bin/airflow standalone

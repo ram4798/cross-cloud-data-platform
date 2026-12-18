@@ -54,3 +54,7 @@ logs/
 .DS_Store
 .idea/
 .vscode/
+
+.venv-airflow/
+
+.airflow/

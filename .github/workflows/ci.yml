@@ -125,6 +125,25 @@ jobs:
       - name: Test warehouse and dbt integration
         run: python scripts/check_warehouse_integration.py
 
+      - name: Install Apache Airflow
+        run: |
+          python -m venv .venv-airflow
+          .venv-airflow/bin/python -m pip install \
+            -r orchestration/requirements.txt \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.3.1/constraints-3.11.txt"
+
+      - name: Test Airflow orchestration
+        run: |
+          export AIRFLOW_HOME="$PWD/.airflow"
+          export AIRFLOW__CORE__DAGS_FOLDER="$PWD/orchestration/dags"
+          export AIRFLOW__CORE__LOAD_EXAMPLES=False
+          export CROSS_CLOUD_PROJECT_ROOT="$PWD"
+          export CROSS_CLOUD_PIPELINE_PYTHON="$(command -v python)"
+
+          .venv-airflow/bin/airflow db migrate
+          .venv-airflow/bin/python orchestration/check_dag.py
+          python orchestration/check_pipeline.py
+
       - name: Upload quality report
         if: always()
         uses: actions/upload-artifact@v6
