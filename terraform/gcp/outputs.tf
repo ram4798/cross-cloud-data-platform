@@ -42,3 +42,17 @@ output "composer_dag_bucket_prefix" {
     null
   )
 }
+
+output "github_workload_identity_provider" {
+  value = try(
+    google_iam_workload_identity_pool_provider.github[0].name,
+    null
+  )
+}
+
+output "github_deployment_service_account" {
+  value = try(
+    google_service_account.deployer[0].email,
+    null
+  )
+}

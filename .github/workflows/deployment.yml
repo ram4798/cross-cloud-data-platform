@@ -1,0 +1,135 @@
+name: Cloud Deployment
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy_to_cloud:
+        description: "Deploy to an existing Composer environment"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build-release:
+    name: Build Composer Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Validate application
+        run: |
+          ruff check .
+          python -m pytest -q
+
+      - name: Download public AWS RDS certificate bundle
+        run: |
+          mkdir -p data/composer/release
+          curl --fail --silent --show-error --location --retry 3 \
+            https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem \
+            --output data/composer/rds-ca.pem
+
+      - name: Build versioned deployment package
+        run: |
+          python scripts/build_composer_bundle.py \
+            --output data/composer/release/cross_cloud_runtime.zip \
+            --rds-ca data/composer/rds-ca.pem
+
+          cp orchestration/composer/dags/cross_cloud_managed.py \
+            data/composer/release/
+
+          python -m zipfile -t \
+            data/composer/release/cross_cloud_runtime.zip
+
+          cd data/composer/release
+
+          printf '%s\n' "$GITHUB_SHA" > COMMIT.txt
+
+          sha256sum \
+            cross_cloud_runtime.zip \
+            cross_cloud_managed.py \
+            COMMIT.txt > SHA256SUMS
+
+          sha256sum -c SHA256SUMS
+
+      - name: Publish deployment artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: composer-release-${{ github.sha }}
+          path: data/composer/release/
+          retention-days: 14
+          if-no-files-found: error
+
+  deploy-composer:
+    name: Deploy to Cloud Composer
+    needs: build-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      inputs.deploy_to_cloud == true &&
+      vars.ENABLE_CLOUD_DEPLOYMENT == 'true'
+
+    environment: cloud-deployment
+
+    concurrency:
+      group: cross-cloud-composer-deployment
+      cancel-in-progress: false
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Download release artifact
+        uses: actions/download-artifact@v6
+        with:
+          name: composer-release-${{ github.sha }}
+          path: release/
+
+      - name: Verify release integrity
+        working-directory: release
+        run: |
+          sha256sum -c SHA256SUMS
+          test "$(cat COMMIT.txt)" = "$GITHUB_SHA"
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYMENT_SERVICE_ACCOUNT }}
+
+      - name: Setup Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Upload managed Airflow deployment
+        env:
+          DAG_PREFIX: ${{ vars.COMPOSER_DAG_GCS_PREFIX }}
+        run: |
+          [[ "$DAG_PREFIX" =~ ^gs://[a-z0-9._-]+/dags/?$ ]]
+
+          DAG_PREFIX="${DAG_PREFIX%/}"
+
+          gcloud storage cp release/cross_cloud_runtime.zip \
+            "$DAG_PREFIX/cross_cloud_runtime.zip"
+
+          gcloud storage cp release/cross_cloud_managed.py \
+            "$DAG_PREFIX/cross_cloud_managed.py"
