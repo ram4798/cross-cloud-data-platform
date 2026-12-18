@@ -2,7 +2,7 @@ SELECT
     order_id,
     customer_id,
     order_date,
-    CAST(order_date AS DATE) AS order_day,
+    {{ utc_date('order_date') }} AS order_day,
     LOWER(TRIM(order_status)) AS order_status,
     created_at,
     updated_at

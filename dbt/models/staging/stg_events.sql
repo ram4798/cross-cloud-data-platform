@@ -5,7 +5,7 @@ SELECT
     session_id,
     LOWER(TRIM(event_type)) AS event_type,
     event_timestamp,
-    CAST(event_timestamp AS DATE) AS event_date,
+    {{ utc_date('event_timestamp') }} AS event_date,
     device_type,
     traffic_source,
     schema_version

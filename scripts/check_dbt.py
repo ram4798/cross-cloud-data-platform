@@ -38,6 +38,8 @@ def validate_dbt(database):
         str(database),
         read_only=True,
     ) as con:
+        con.execute("SET TimeZone = 'America/New_York'")
+
         for reference, model in pairs:
             missing = con.execute(
                 f"""
