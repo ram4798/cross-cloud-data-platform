@@ -16,3 +16,29 @@ output "bigquery_datasets" {
     name => dataset.dataset_id
   }
 }
+
+output "pipeline_service_account" {
+  value = google_service_account.pipeline.email
+}
+
+output "pipeline_service_account_unique_id" {
+  value = google_service_account.pipeline.unique_id
+}
+
+output "postgres_password_secret_id" {
+  value = google_secret_manager_secret.postgres_password.secret_id
+}
+
+output "composer_environment_name" {
+  value = try(
+    google_composer_environment.pipeline[0].name,
+    null
+  )
+}
+
+output "composer_dag_bucket_prefix" {
+  value = try(
+    google_composer_environment.pipeline[0].config[0].dag_gcs_prefix,
+    null
+  )
+}

@@ -62,3 +62,23 @@ variable "db_admin_username" {
   type    = string
   default = "platform_admin"
 }
+
+variable "gcp_service_account_unique_id" {
+  description = "Numeric unique ID of the trusted GCP service account"
+  type        = string
+  default     = null
+
+  validation {
+    condition = (
+      var.gcp_service_account_unique_id == null ||
+      can(regex("^[0-9]+$", var.gcp_service_account_unique_id))
+    )
+    error_message = "The GCP service account unique ID must be numeric."
+  }
+}
+
+variable "gcp_token_audience" {
+  description = "Expected audience of the Google identity token"
+  type        = string
+  default     = "https://cross-cloud-data-platform/aws"
+}

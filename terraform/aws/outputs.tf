@@ -21,3 +21,11 @@ output "vpc_id" {
 output "private_subnet_ids" {
   value = aws_subnet.private[*].id
 }
+
+output "pipeline_aws_role_arn" {
+  value = try(aws_iam_role.gcp_pipeline[0].arn, null)
+}
+
+output "gcp_token_audience" {
+  value = var.gcp_token_audience
+}
