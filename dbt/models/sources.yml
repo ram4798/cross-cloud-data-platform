@@ -1,7 +1,7 @@
 version: 2
 sources:
 - name: bronze
-  schema: bronze
+  schema: "{{ env_var('BIGQUERY_RAW_DATASET', 'bronze') }}"
   description: Raw cross-cloud warehouse tables
   tables:
   - name: customers

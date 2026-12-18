@@ -11,7 +11,7 @@ cross_cloud:
     bigquery:
       type: bigquery
       method: oauth
-      project: "{{ env_var('GCP_PROJECT_ID', 'unset-project') }}"
+      project: "{{ env_var('BIGQUERY_PROJECT_ID', 'unset-project') }}"
       dataset: dbt
-      location: "{{ env_var('GCP_LOCATION', 'US') }}"
+      location: "{{ env_var('BIGQUERY_LOCATION', 'US') }}"
       threads: 4

@@ -24,6 +24,25 @@ class S3Extractor:
     def __init__(self, settings):
         self.settings = settings
 
+        if getattr(settings, "app_env", "local") == "cloud":
+            if settings.aws_endpoint_url:
+                raise ValueError("Cloud S3 cannot use an emulator.")
+
+            self.client = boto3.client(
+                "s3",
+                region_name=settings.aws_default_region,
+                config=Config(
+                    connect_timeout=5,
+                    read_timeout=30,
+                    ignore_configured_endpoint_urls=True,
+                    retries={
+                        "mode": "standard",
+                        "total_max_attempts": 4,
+                    },
+                ),
+            )
+            return
+
         self.client = boto3.client(
             "s3",
             endpoint_url=settings.aws_endpoint_url,

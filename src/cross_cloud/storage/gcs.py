@@ -1,6 +1,7 @@
 """Google Cloud Storage upload and verification."""
 
 import hashlib
+import os
 
 from google.api_core.client_options import ClientOptions
 from google.api_core.exceptions import (
@@ -17,6 +18,22 @@ def sha256_bytes(content):
 
 class GCSStorage:
     def __init__(self, settings, bucket_name=None):
+        self.cloud_mode = settings.app_env == "cloud"
+
+        if self.cloud_mode:
+            if settings.storage_emulator_host or os.environ.get(
+                "STORAGE_EMULATOR_HOST"
+            ):
+                raise ValueError("Cloud GCS cannot use an emulator.")
+
+            self.client = storage.Client(
+                project=settings.gcp_project_id,
+            )
+
+            self.bucket = self.client.bucket(bucket_name or settings.gcs_bucket)
+
+            return
+
         if settings.app_env != "local":
             raise ValueError("Local emulator required.")
 
@@ -36,6 +53,11 @@ class GCSStorage:
 
     def ensure_bucket(self):
         if not self.bucket.exists():
+            if self.cloud_mode:
+                raise FileNotFoundError(
+                    f"Cloud bucket must be provisioned: {self.bucket.name}"
+                )
+
             try:
                 self.client.create_bucket(self.bucket)
             except Conflict:

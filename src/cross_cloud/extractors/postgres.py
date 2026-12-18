@@ -21,6 +21,14 @@ class PostgresExtractor:
         self.settings = settings
 
     def connect(self):
+        tls_options = {}
+
+        if getattr(self.settings, "app_env", "local") == "cloud":
+            tls_options = {
+                "sslmode": "verify-full",
+                "sslrootcert": self.settings.postgres_sslrootcert,
+            }
+
         return psycopg.connect(
             host=self.settings.postgres_host,
             port=self.settings.postgres_port,
@@ -29,6 +37,7 @@ class PostgresExtractor:
             password=(self.settings.postgres_password.get_secret_value()),
             connect_timeout=5,
             row_factory=dict_row,
+            **tls_options,
         )
 
     def build_query(self, table, watermark=None):

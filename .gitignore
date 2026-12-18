@@ -58,3 +58,7 @@ logs/
 .venv-airflow/
 
 .airflow/
+
+.env.cloud
+
+!.env.cloud.example
