@@ -1,0 +1,6 @@
+project_id      = "replace-with-gcp-project-id"
+region          = "us-central1"
+location        = "US"
+environment     = "dev"
+raw_bucket_name = "replace-with-globally-unique-raw-bucket"
+raw_dataset_id  = "bronze"
